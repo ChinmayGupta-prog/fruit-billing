@@ -1,0 +1,11 @@
+# Secrets (API keys, passwords) — never commit these
+.env
+
+# Installed packages (can be re-downloaded anytime)
+node_modules/
+
+# System junk files
+Thumbs.db
+.DS_Store
+
+CLAUDE.md
