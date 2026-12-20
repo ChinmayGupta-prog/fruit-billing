@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Makes the page fit a phone screen instead of shrinking like a desktop page -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fruit Billing</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- The shop name is filled in by app.js from one constant -->
+  <header class="app-header">
+    <h1 id="shop-name"></h1>
+  </header>
+
+  <!-- Each tab has one section. Only one is visible at a time. -->
+  <main class="app-main">
+    <section id="tab-bill" class="tab-section">
+      <h2>New Bill — coming soon</h2>
+    </section>
+
+    <section id="tab-fruits" class="tab-section" hidden>
+      <h2>Fruits — coming soon</h2>
+    </section>
+
+    <section id="tab-sales" class="tab-section" hidden>
+      <h2>Sales — coming soon</h2>
+    </section>
+  </main>
+
+  <!-- Tab bar fixed at the bottom. data-tab says which section a button shows. -->
+  <nav class="tab-bar">
+    <button class="tab-button active" data-tab="tab-bill" type="button">New Bill</button>
+    <button class="tab-button" data-tab="tab-fruits" type="button">Fruits</button>
+    <button class="tab-button" data-tab="tab-sales" type="button">Sales</button>
+  </nav>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

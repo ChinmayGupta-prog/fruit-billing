@@ -1,0 +1,72 @@
+/* ---------- Basics (phone-first) ---------- */
+* {
+  box-sizing: border-box; /* padding doesn't make things wider than we set */
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 18px;            /* large, easy to read */
+  background: #f4f7f2;
+  color: #1f2a1f;
+}
+
+/* ---------- Header ---------- */
+.app-header {
+  background: #2e7d32;        /* green */
+  color: #ffffff;
+  text-align: center;
+  padding: 14px 16px;
+  position: sticky;
+  top: 0;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 24px;
+}
+
+/* ---------- Main content ---------- */
+.app-main {
+  max-width: 480px;           /* centered column on laptops */
+  margin: 0 auto;
+  padding: 16px;
+  padding-bottom: 88px;       /* space so the tab bar never covers content */
+}
+
+/* The "hidden" attribute hides a section; make sure nothing overrides it */
+.tab-section[hidden] {
+  display: none;
+}
+
+/* ---------- Tab bar fixed at the bottom ---------- */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  background: #ffffff;
+  border-top: 1px solid #cfd8cf;
+}
+
+.tab-button {
+  flex: 1;
+  max-width: 160px;           /* 3 x 160 = 480, matches the content width */
+  min-height: 56px;           /* big tap target (48px minimum) */
+  font-size: 18px;
+  font-family: inherit;
+  border: none;
+  background: transparent;
+  color: #4a5a4a;
+  cursor: pointer;
+}
+
+/* The highlighted (current) tab */
+.tab-button.active {
+  background: #e6f2e6;
+  color: #1b5e20;
+  font-weight: bold;
+  border-top: 4px solid #2e7d32;
+}
