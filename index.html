@@ -20,7 +20,33 @@
     </section>
 
     <section id="tab-fruits" class="tab-section" hidden>
-      <h2>Fruits — coming soon</h2>
+      <h2>Fruits</h2>
+
+      <!-- Add / edit form. novalidate: our own red message is shown instead of the browser's popup. -->
+      <form id="fruit-form" novalidate>
+        <label for="fruit-name">Name</label>
+        <input id="fruit-name" type="text" autocomplete="off">
+
+        <label for="fruit-price">Price in ₹</label>
+        <input id="fruit-price" type="number" step="any" inputmode="decimal">
+
+        <label for="fruit-unit">Unit</label>
+        <select id="fruit-unit">
+          <option value="kg">kg</option>
+          <option value="piece">piece</option>
+        </select>
+
+        <div class="form-buttons">
+          <button id="fruit-submit" type="submit" class="primary-button">Add fruit</button>
+          <button id="fruit-cancel" type="button" class="secondary-button" hidden>Cancel</button>
+        </div>
+
+        <!-- Red error message goes here -->
+        <p id="fruit-error" class="error-message" role="alert"></p>
+      </form>
+
+      <!-- Saved fruits are drawn here by app.js -->
+      <ul id="fruit-list" class="fruit-list"></ul>
     </section>
 
     <section id="tab-sales" class="tab-section" hidden>

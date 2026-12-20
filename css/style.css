@@ -70,3 +70,102 @@ body {
   font-weight: bold;
   border-top: 4px solid #2e7d32;
 }
+
+/* ---------- Fruits tab ---------- */
+#fruit-form label {
+  display: block;
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+#fruit-form input,
+#fruit-form select {
+  width: 100%;
+  min-height: 48px;           /* big tap target */
+  margin-top: 4px;
+  padding: 8px 12px;
+  font-size: 18px;
+  font-family: inherit;
+  border: 1px solid #9db39d;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.primary-button,
+.secondary-button,
+.small-button {
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 18px;
+  font-family: inherit;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.primary-button {
+  flex: 1;
+  border: none;
+  background: #2e7d32;
+  color: #ffffff;
+}
+
+.secondary-button,
+.small-button {
+  border: 1px solid #2e7d32;
+  background: #ffffff;
+  color: #1b5e20;
+}
+
+.secondary-button[hidden] {
+  display: none;
+}
+
+.small-button.danger {
+  border-color: #c62828;
+  color: #c62828;
+}
+
+/* Red message under the form (empty = takes no space) */
+.error-message {
+  margin: 12px 0 0;
+  color: #c62828;
+  font-weight: bold;
+}
+
+.error-message:empty {
+  display: none;
+}
+
+.fruit-list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+
+.fruit-list li {
+  background: #ffffff;
+  border: 1px solid #cfd8cf;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+}
+
+.fruit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.fruit-actions .small-button {
+  flex: 1;
+}
+
+.empty-note {
+  color: #4a5a4a;
+}
