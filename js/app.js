@@ -1,5 +1,7 @@
 // Get the save/load helpers from storage.js (the only file that uses localStorage)
 import { loadFruits, saveFruits } from "./storage.js";
+// ALL math and input checks come from calc.js
+import { lineTotal, checkQty, addQty, subtotal, checkDiscount, billTotal } from "./calc.js";
 
 // ---------- Settings ----------
 // Change the shop name here. It is the only place it is written.
@@ -24,15 +26,15 @@ function showTab(tabId) {
   tabButtons.forEach((button) => {
     button.classList.toggle("active", button.dataset.tab === tabId);
   });
+
+  // Reload the fruit buttons every time New Bill opens, so new fruits appear
+  if (tabId === "tab-bill") renderBillFruits();
 }
 
 // When a tab button is tapped, show its section
 tabButtons.forEach((button) => {
   button.addEventListener("click", () => showTab(button.dataset.tab));
 });
-
-// When the app opens, start on "New Bill"
-showTab("tab-bill");
 
 // =====================================================
 // ---------- Fruits tab ----------
@@ -187,3 +189,185 @@ cancelButton.addEventListener("click", resetForm);
 
 // Show the saved fruits when the page opens
 renderFruits();
+
+// =====================================================
+// ---------- New Bill tab ----------
+// =====================================================
+const billFruitButtons = document.getElementById("bill-fruit-buttons");
+const qtyForm = document.getElementById("qty-form");
+const qtyFruitLabel = document.getElementById("qty-fruit-label");
+const qtyInput = document.getElementById("bill-qty");
+const qtyUnitEl = document.getElementById("qty-unit");
+const qtyError = document.getElementById("qty-error");
+const billLinesEl = document.getElementById("bill-lines");
+const discountInput = document.getElementById("bill-discount");
+const discountError = document.getElementById("discount-error");
+const sumSubtotal = document.getElementById("sum-subtotal");
+const sumDiscount = document.getElementById("sum-discount");
+const sumTotal = document.getElementById("sum-total");
+const clearBillButton = document.getElementById("clear-bill");
+
+// The bill so far: [{ name, price, unit, qty }]
+let billItems = [];
+// The fruit that was tapped (or null)
+let selectedFruit = null;
+
+// "piece" is shown as "pcs"
+function unitLabel(unit) {
+  return unit === "piece" ? "pcs" : unit;
+}
+
+// Draw the fruit buttons from the saved fruits
+function renderBillFruits() {
+  const saved = loadFruits().sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+  );
+
+  // If the selected fruit was deleted meanwhile, unselect it.
+  // Otherwise use the fresh copy (its price may have changed).
+  if (selectedFruit) {
+    selectedFruit = saved.find((f) => f.id === selectedFruit.id) || null;
+    if (!selectedFruit) qtyForm.hidden = true;
+  }
+
+  billFruitButtons.textContent = "";
+
+  if (saved.length === 0) {
+    const note = document.createElement("p");
+    note.className = "empty-note";
+    note.textContent = "Add fruits in the Fruits tab first.";
+    billFruitButtons.appendChild(note);
+    return;
+  }
+
+  saved.forEach((fruit) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "fruit-pick";
+    if (selectedFruit && selectedFruit.id === fruit.id) button.classList.add("selected");
+
+    // textContent (not innerHTML) so names can never run as code
+    button.textContent = fruit.name;
+    const price = document.createElement("small");
+    price.textContent = `₹${fruit.price} / ${fruit.unit}`;
+    button.appendChild(price);
+
+    button.addEventListener("click", () => selectFruit(fruit));
+    billFruitButtons.appendChild(button);
+  });
+}
+
+// A fruit was tapped: show the quantity box for it
+function selectFruit(fruit) {
+  selectedFruit = fruit;
+  qtyFruitLabel.textContent = fruit.name;
+  qtyUnitEl.textContent = unitLabel(fruit.unit);
+  qtyInput.value = "";
+  qtyError.textContent = "";
+  qtyForm.hidden = false;
+  renderBillFruits(); // highlights the selected button
+  qtyInput.focus();
+}
+
+// Draw the bill lines and the totals
+function renderBill() {
+  billLinesEl.textContent = "";
+
+  billItems.forEach((item, index) => {
+    const row = document.createElement("li");
+
+    const text = document.createElement("span");
+    text.textContent =
+      `${item.name}  ${item.qty} ${unitLabel(item.unit)} × ₹${item.price}` +
+      ` = ₹${lineTotal(item.price, item.qty).toFixed(2)}`;
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-button";
+    remove.textContent = "✕";
+    remove.setAttribute("aria-label", `Remove ${item.name}`);
+    remove.addEventListener("click", () => {
+      billItems.splice(index, 1);
+      renderBill();
+    });
+
+    row.append(text, remove);
+    billLinesEl.appendChild(row);
+  });
+
+  renderTotals();
+}
+
+// Update Subtotal, Discount and Total (called on every change)
+function renderTotals() {
+  const sub = subtotal(billItems);
+  sumSubtotal.textContent = `₹${sub.toFixed(2)}`;
+
+  const problem = checkDiscount(discountInput.value, sub);
+  discountError.textContent = problem || "";
+
+  if (problem) {
+    // Bad discount: show no total, so it must be fixed first
+    sumDiscount.textContent = "—";
+    sumTotal.textContent = "—";
+    return;
+  }
+
+  const discountText = discountInput.value.trim() === "" ? "0" : discountInput.value;
+  sumDiscount.textContent = `₹${Number(discountText).toFixed(2)}`;
+  sumTotal.textContent = `₹${billTotal(sub, discountInput.value)}`;
+}
+
+// "Add to bill"
+qtyForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!selectedFruit) return;
+
+  const problem = checkQty(qtyInput.value, selectedFruit.unit);
+  if (problem) {
+    qtyError.textContent = problem;
+    return;
+  }
+  const qty = Number(qtyInput.value);
+
+  // Same fruit already on the bill? Add to that line (it keeps its first price).
+  const existing = billItems.find(
+    (item) => item.name === selectedFruit.name && item.unit === selectedFruit.unit
+  );
+  if (existing) {
+    existing.qty = addQty(existing.qty, qty);
+  } else {
+    billItems.push({
+      name: selectedFruit.name,
+      price: selectedFruit.price,
+      unit: selectedFruit.unit,
+      qty,
+    });
+  }
+
+  // Ready for the next fruit
+  selectedFruit = null;
+  qtyForm.hidden = true;
+  qtyError.textContent = "";
+  renderBillFruits();
+  renderBill();
+});
+
+// Totals update immediately while typing the discount
+discountInput.addEventListener("input", renderTotals);
+
+// "Clear bill" asks first
+clearBillButton.addEventListener("click", () => {
+  if (!confirm("Clear the whole bill?")) return;
+  billItems = [];
+  discountInput.value = "";
+  selectedFruit = null;
+  qtyForm.hidden = true;
+  qtyError.textContent = "";
+  renderBillFruits();
+  renderBill();
+});
+
+// When the app opens, start on "New Bill" (kept at the end so everything above is ready)
+renderBill();
+showTab("tab-bill");

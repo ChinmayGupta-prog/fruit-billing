@@ -1,0 +1,61 @@
+// calc.js — math and input checks ONLY. No screen code here.
+// Inputs may be numbers or the raw text from an input box (e.g. "1.5" or "").
+
+// Round to 2 decimals (paise). Adding a tiny amount first fixes cases like 1.005.
+function round2(value) {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+// Is this input empty? (empty text, only spaces, null or undefined)
+function isEmpty(value) {
+  return value === null || value === undefined || String(value).trim() === "";
+}
+
+// price × qty, rounded to 2 decimals
+export function lineTotal(price, qty) {
+  return round2(Number(price) * Number(qty));
+}
+
+// Returns an error message, or null if the quantity is OK.
+export function checkQty(qty, unit) {
+  if (isEmpty(qty)) return "Please enter a quantity.";
+  const number = Number(qty);
+  if (!Number.isFinite(number)) return "Quantity must be a number.";
+  if (number <= 0) return "Quantity must be greater than 0.";
+  if (unit === "piece" && !Number.isInteger(number)) {
+    return "Pieces must be a whole number (like 1, 2, 3).";
+  }
+  return null;
+}
+
+// Add two quantities (used when the same fruit is added again).
+// Rounded so 0.1 + 0.2 gives 0.3, not 0.30000000000000004.
+export function addQty(a, b) {
+  return Math.round((Number(a) + Number(b)) * 1000) / 1000;
+}
+
+// Sum of all line totals. Each item needs price and qty.
+export function subtotal(items) {
+  let sum = 0;
+  for (const item of items) {
+    sum += lineTotal(item.price, item.qty);
+  }
+  return round2(sum);
+}
+
+// Returns an error message, or null if the discount is OK. Empty means 0.
+export function checkDiscount(discount, subtotalAmount) {
+  if (isEmpty(discount)) return null;
+  const number = Number(discount);
+  if (!Number.isFinite(number)) return "Discount must be a number.";
+  if (number < 0) return "Discount cannot be negative.";
+  if (number > subtotalAmount) return "Discount cannot be more than the subtotal.";
+  return null;
+}
+
+// Final total: subtotal minus discount, rounded to the nearest rupee.
+// Empty discount means 0.
+export function billTotal(subtotalAmount, discount) {
+  const discountNumber = isEmpty(discount) ? 0 : Number(discount);
+  return Math.round(subtotalAmount - discountNumber);
+}

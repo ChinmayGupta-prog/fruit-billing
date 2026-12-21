@@ -169,3 +169,150 @@ body {
 .empty-note {
   color: #4a5a4a;
 }
+
+/* ---------- New Bill tab ---------- */
+.bill-fruit-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.fruit-pick {
+  min-height: 64px;           /* big tap target */
+  padding: 8px;
+  font-size: 18px;
+  font-family: inherit;
+  border: 2px solid #9db39d;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1f2a1f;
+  cursor: pointer;
+}
+
+.fruit-pick small {
+  display: block;
+  color: #4a5a4a;
+}
+
+.fruit-pick.selected {
+  border-color: #2e7d32;
+  background: #e6f2e6;
+  font-weight: bold;
+}
+
+.bill-fruit-buttons .empty-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.qty-form {
+  margin-top: 16px;
+}
+
+.qty-form[hidden] {
+  display: none;
+}
+
+.qty-fruit-label {
+  margin: 0 0 4px;
+  font-weight: bold;
+}
+
+.qty-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qty-row input {
+  width: 100px;
+  min-height: 48px;
+  padding: 8px 12px;
+  font-size: 18px;
+  font-family: inherit;
+  border: 1px solid #9db39d;
+  border-radius: 8px;
+}
+
+.qty-unit {
+  min-width: 36px;
+}
+
+.bill-lines {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+
+.bill-lines li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #cfd8cf;
+  border-radius: 8px;
+  padding: 8px 8px 8px 12px;
+  margin-bottom: 8px;
+}
+
+.remove-button {
+  flex: none;
+  width: 48px;
+  min-height: 48px;
+  font-size: 20px;
+  font-family: inherit;
+  border: 1px solid #c62828;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #c62828;
+  cursor: pointer;
+}
+
+.bill-label {
+  display: block;
+  margin-top: 16px;
+  font-weight: bold;
+}
+
+.bill-input {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 8px 12px;
+  font-size: 18px;
+  font-family: inherit;
+  border: 1px solid #9db39d;
+  border-radius: 8px;
+}
+
+.bill-summary {
+  margin: 16px 0;
+  padding: 12px;
+  background: #ffffff;
+  border: 1px solid #cfd8cf;
+  border-radius: 8px;
+}
+
+.bill-summary div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+
+.bill-summary dt,
+.bill-summary dd {
+  margin: 0;
+}
+
+.bill-summary .total-row {
+  border-top: 1px solid #cfd8cf;
+  margin-top: 4px;
+  padding-top: 8px;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.clear-button {
+  width: 100%;
+}

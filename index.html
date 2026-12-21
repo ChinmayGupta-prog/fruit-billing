@@ -16,7 +16,37 @@
   <!-- Each tab has one section. Only one is visible at a time. -->
   <main class="app-main">
     <section id="tab-bill" class="tab-section">
-      <h2>New Bill — coming soon</h2>
+      <h2>New Bill</h2>
+
+      <!-- Big fruit buttons (or a note if there are no fruits). Drawn by app.js -->
+      <div id="bill-fruit-buttons" class="bill-fruit-buttons"></div>
+
+      <!-- Appears after a fruit is tapped. A form so the Enter key also adds. -->
+      <form id="qty-form" class="qty-form" novalidate hidden>
+        <p id="qty-fruit-label" class="qty-fruit-label"></p>
+        <div class="qty-row">
+          <input id="bill-qty" type="number" step="any" inputmode="decimal" aria-label="Quantity">
+          <span id="qty-unit" class="qty-unit"></span>
+          <button type="submit" class="primary-button">Add to bill</button>
+        </div>
+        <p id="qty-error" class="error-message" role="alert"></p>
+      </form>
+
+      <!-- Lines added to the bill -->
+      <ul id="bill-lines" class="bill-lines"></ul>
+
+      <label for="bill-discount" class="bill-label">Discount ₹ (optional)</label>
+      <input id="bill-discount" class="bill-input" type="number" step="any" inputmode="decimal">
+      <p id="discount-error" class="error-message" role="alert"></p>
+
+      <!-- Numbers come from calc.js -->
+      <dl class="bill-summary">
+        <div><dt>Subtotal</dt><dd id="sum-subtotal">₹0.00</dd></div>
+        <div><dt>Discount</dt><dd id="sum-discount">₹0.00</dd></div>
+        <div class="total-row"><dt>Total</dt><dd id="sum-total">₹0</dd></div>
+      </dl>
+
+      <button id="clear-bill" type="button" class="secondary-button clear-button">Clear bill</button>
     </section>
 
     <section id="tab-fruits" class="tab-section" hidden>

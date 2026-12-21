@@ -1,0 +1,118 @@
+// Tests for js/calc.js. Run with: npm test
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  lineTotal,
+  checkQty,
+  addQty,
+  subtotal,
+  checkDiscount,
+  billTotal,
+} from "../js/calc.js";
+
+// ---------- lineTotal ----------
+test("lineTotal: price × qty", () => {
+  assert.equal(lineTotal(120, 1.5), 180);
+  assert.equal(lineTotal(50, 3), 150);
+});
+
+test("lineTotal: rounds to 2 decimals", () => {
+  assert.equal(lineTotal(33.33, 3), 99.99);
+  assert.equal(lineTotal(10.1, 0.333), 3.36); // 3.3633 -> 3.36
+  assert.equal(lineTotal(0.1, 3), 0.3); // not 0.30000000000000004
+});
+
+test("lineTotal: accepts text from input boxes", () => {
+  assert.equal(lineTotal("120", "1.5"), 180);
+});
+
+// ---------- checkQty ----------
+test("checkQty: valid kg and piece quantities", () => {
+  assert.equal(checkQty(1.5, "kg"), null);
+  assert.equal(checkQty("0.25", "kg"), null);
+  assert.equal(checkQty(3, "piece"), null);
+  assert.equal(checkQty("12", "piece"), null);
+});
+
+test("checkQty: rejects empty, zero, negative and non-numbers", () => {
+  assert.equal(typeof checkQty("", "kg"), "string");
+  assert.equal(typeof checkQty("   ", "kg"), "string");
+  assert.equal(typeof checkQty(null, "kg"), "string");
+  assert.equal(typeof checkQty(0, "kg"), "string");
+  assert.equal(typeof checkQty(-2, "piece"), "string");
+  assert.equal(typeof checkQty("abc", "kg"), "string");
+  assert.equal(typeof checkQty(NaN, "kg"), "string");
+  assert.equal(typeof checkQty(Infinity, "kg"), "string");
+});
+
+test("checkQty: piece must be a whole number", () => {
+  assert.equal(typeof checkQty(1.5, "piece"), "string");
+  assert.equal(typeof checkQty("2.5", "piece"), "string");
+});
+
+// ---------- addQty ----------
+test("addQty: adds quantities without float noise", () => {
+  assert.equal(addQty(1.5, 2), 3.5);
+  assert.equal(addQty(0.1, 0.2), 0.3);
+  assert.equal(addQty(2, 3), 5);
+});
+
+// ---------- subtotal ----------
+test("subtotal: sums all line totals", () => {
+  const items = [
+    { price: 120, qty: 1.5 }, // 180
+    { price: 40, qty: 3 }, // 120
+  ];
+  assert.equal(subtotal(items), 300);
+});
+
+test("subtotal: empty bill is 0", () => {
+  assert.equal(subtotal([]), 0);
+});
+
+test("subtotal: no floating point noise", () => {
+  const items = [
+    { price: 0.1, qty: 1 },
+    { price: 0.2, qty: 1 },
+  ];
+  assert.equal(subtotal(items), 0.3);
+});
+
+// ---------- checkDiscount ----------
+test("checkDiscount: empty means 0 and is OK", () => {
+  assert.equal(checkDiscount("", 100), null);
+  assert.equal(checkDiscount("   ", 100), null);
+  assert.equal(checkDiscount(null, 100), null);
+  assert.equal(checkDiscount(undefined, 100), null);
+});
+
+test("checkDiscount: valid discounts", () => {
+  assert.equal(checkDiscount(0, 100), null);
+  assert.equal(checkDiscount("10.5", 100), null);
+  assert.equal(checkDiscount(100, 100), null); // equal to subtotal is allowed
+});
+
+test("checkDiscount: rejects negative, too big and non-numbers", () => {
+  assert.equal(typeof checkDiscount(-1, 100), "string");
+  assert.equal(typeof checkDiscount(100.01, 100), "string");
+  assert.equal(typeof checkDiscount("abc", 100), "string");
+  assert.equal(typeof checkDiscount(5, 0), "string"); // empty bill, any discount > 0
+});
+
+// ---------- billTotal ----------
+test("billTotal: subtotal minus discount", () => {
+  assert.equal(billTotal(300, 50), 250);
+  assert.equal(billTotal(300, ""), 300);
+  assert.equal(billTotal(300, "20"), 280);
+});
+
+test("billTotal: rounds to the nearest rupee", () => {
+  assert.equal(billTotal(100.4, 0), 100);
+  assert.equal(billTotal(100.5, 0), 101);
+  assert.equal(billTotal(100.49, 0), 100);
+  assert.equal(billTotal(180.75, 10), 171); // 170.75 -> 171
+});
+
+test("billTotal: full discount gives 0", () => {
+  assert.equal(billTotal(100, 100), 0);
+});
