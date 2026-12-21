@@ -1,5 +1,11 @@
 // Get the save/load helpers from storage.js (the only file that uses localStorage)
-import { loadFruits, saveFruits } from "./storage.js";
+import {
+  loadFruits,
+  saveFruits,
+  loadBills,
+  saveBills,
+  getNextBillNumber,
+} from "./storage.js";
 // ALL math and input checks come from calc.js
 import { lineTotal, checkQty, addQty, subtotal, checkDiscount, billTotal } from "./calc.js";
 
@@ -206,6 +212,10 @@ const sumSubtotal = document.getElementById("sum-subtotal");
 const sumDiscount = document.getElementById("sum-discount");
 const sumTotal = document.getElementById("sum-total");
 const clearBillButton = document.getElementById("clear-bill");
+const saveBillButton = document.getElementById("save-bill");
+const saveError = document.getElementById("save-error");
+const billFormView = document.getElementById("bill-form");
+const receiptView = document.getElementById("receipt-view");
 
 // The bill so far: [{ name, price, unit, qty }]
 let billItems = [];
@@ -300,6 +310,7 @@ function renderBill() {
 
 // Update Subtotal, Discount and Total (called on every change)
 function renderTotals() {
+  saveError.textContent = ""; // the bill changed, so an old save message is out of date
   const sub = subtotal(billItems);
   sumSubtotal.textContent = `₹${sub.toFixed(2)}`;
 
@@ -359,6 +370,11 @@ discountInput.addEventListener("input", renderTotals);
 // "Clear bill" asks first
 clearBillButton.addEventListener("click", () => {
   if (!confirm("Clear the whole bill?")) return;
+  resetBill();
+});
+
+// Empty the current bill
+function resetBill() {
   billItems = [];
   discountInput.value = "";
   selectedFruit = null;
@@ -366,6 +382,94 @@ clearBillButton.addEventListener("click", () => {
   qtyError.textContent = "";
   renderBillFruits();
   renderBill();
+}
+
+// =====================================================
+// ---------- Save and receipt ----------
+// =====================================================
+
+// Fill in the receipt from a saved bill and show it instead of the bill form
+function showReceipt(bill) {
+  // textContent everywhere, so names can never run as code
+  document.getElementById("receipt-shop").textContent = SHOP_NAME;
+  document.getElementById("receipt-number").textContent = `Bill No. ${bill.number}`;
+
+  // Indian format, e.g. 21/12/2026, 10:45 am
+  const when = new Date(bill.date);
+  const day = when.toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" });
+  const time = when.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
+  document.getElementById("receipt-date").textContent = `${day}, ${time}`;
+
+  const list = document.getElementById("receipt-lines");
+  list.textContent = "";
+  bill.items.forEach((item) => {
+    const row = document.createElement("li");
+    const name = document.createElement("div");
+    name.textContent = item.name;
+    const detail = document.createElement("div");
+    detail.className = "receipt-detail";
+    const qty = document.createElement("span");
+    qty.textContent = `${item.qty} ${unitLabel(item.unit)} × ₹${item.price}`;
+    const amount = document.createElement("span");
+    amount.textContent = `₹${item.lineTotal.toFixed(2)}`;
+    detail.append(qty, amount);
+    row.append(name, detail);
+    list.appendChild(row);
+  });
+
+  document.getElementById("receipt-subtotal").textContent = `₹${subtotal(bill.items).toFixed(2)}`;
+  document.getElementById("receipt-discount").textContent = `₹${bill.discount.toFixed(2)}`;
+  document.getElementById("receipt-total").textContent = `₹${bill.total}`;
+
+  billFormView.hidden = true;
+  receiptView.hidden = false;
+  window.scrollTo(0, 0);
+}
+
+saveBillButton.addEventListener("click", () => {
+  // Check first, so a blocked save does not use up a bill number
+  if (billItems.length === 0) {
+    saveError.textContent = "Add at least one fruit before saving.";
+    return;
+  }
+  const sub = subtotal(billItems);
+  if (checkDiscount(discountInput.value, sub)) {
+    saveError.textContent = "Fix the discount before saving.";
+    return;
+  }
+
+  let bill;
+  try {
+    bill = {
+      number: getNextBillNumber(),
+      date: new Date().toISOString(),
+      items: billItems.map((item) => ({
+        name: item.name,
+        price: item.price,
+        unit: item.unit,
+        qty: item.qty,
+        lineTotal: lineTotal(item.price, item.qty),
+      })),
+      discount: Number(discountInput.value), // empty box becomes 0
+      total: billTotal(sub, discountInput.value),
+    };
+    saveBills([...loadBills(), bill]);
+  } catch (error) {
+    // e.g. the browser's storage is full. Keep the bill on screen.
+    saveError.textContent = "Could not save the bill. Please try again.";
+    return;
+  }
+
+  resetBill();
+  showReceipt(bill);
+});
+
+document.getElementById("print-bill").addEventListener("click", () => window.print());
+
+document.getElementById("new-bill").addEventListener("click", () => {
+  receiptView.hidden = true;
+  billFormView.hidden = false;
+  window.scrollTo(0, 0);
 });
 
 // When the app opens, start on "New Bill" (kept at the end so everything above is ready)

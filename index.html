@@ -16,6 +16,8 @@
   <!-- Each tab has one section. Only one is visible at a time. -->
   <main class="app-main">
     <section id="tab-bill" class="tab-section">
+      <!-- The bill being made. Hidden while the receipt is shown. -->
+      <div id="bill-form">
       <h2>New Bill</h2>
 
       <!-- Big fruit buttons (or a note if there are no fruits). Drawn by app.js -->
@@ -46,7 +48,30 @@
         <div class="total-row"><dt>Total</dt><dd id="sum-total">₹0</dd></div>
       </dl>
 
+      <p id="save-error" class="error-message" role="alert"></p>
+      <button id="save-bill" type="button" class="primary-button save-button">Save bill</button>
       <button id="clear-bill" type="button" class="secondary-button clear-button">Clear bill</button>
+      </div>
+
+      <!-- Receipt, shown after saving. app.js fills it in. This is the only thing printed. -->
+      <div id="receipt-view" hidden>
+        <div class="receipt">
+          <h2 id="receipt-shop"></h2>
+          <p id="receipt-number"></p>
+          <p id="receipt-date"></p>
+          <ul id="receipt-lines"></ul>
+          <dl class="receipt-summary">
+            <div><dt>Subtotal</dt><dd id="receipt-subtotal"></dd></div>
+            <div><dt>Discount</dt><dd id="receipt-discount"></dd></div>
+            <div class="total-row"><dt>Total</dt><dd id="receipt-total"></dd></div>
+          </dl>
+          <p class="receipt-thanks">Thank you! Visit again.</p>
+        </div>
+        <div class="form-buttons">
+          <button id="print-bill" type="button" class="primary-button">Print</button>
+          <button id="new-bill" type="button" class="secondary-button">New bill</button>
+        </div>
+      </div>
     </section>
 
     <section id="tab-fruits" class="tab-section" hidden>
