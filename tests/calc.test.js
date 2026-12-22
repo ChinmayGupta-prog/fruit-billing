@@ -14,6 +14,8 @@ import {
   billTotal,
   isSameLocalDay,
   salesTotal,
+  isValidFruit,
+  isValidBill,
 } from "../js/calc.js";
 
 // ---------- lineTotal ----------
@@ -163,4 +165,68 @@ test("salesTotal: adds up bill totals", () => {
 
 test("salesTotal: no bills is 0", () => {
   assert.equal(salesTotal([]), 0);
+});
+
+// ---------- isValidFruit ----------
+const goodFruit = { id: "1", name: "Apple", price: 120, unit: "kg" };
+
+test("isValidFruit: a good fruit", () => {
+  assert.equal(isValidFruit(goodFruit), true);
+  assert.equal(isValidFruit({ ...goodFruit, price: 0.5, unit: "piece" }), true);
+});
+
+test("isValidFruit: rejects damaged fruits", () => {
+  assert.equal(isValidFruit(null), false);
+  assert.equal(isValidFruit(5), false);
+  assert.equal(isValidFruit("x"), false);
+  assert.equal(isValidFruit({}), false);
+  assert.equal(isValidFruit({ ...goodFruit, id: undefined }), false);
+  assert.equal(isValidFruit({ ...goodFruit, name: 5 }), false);
+  assert.equal(isValidFruit({ ...goodFruit, name: "   " }), false);
+  assert.equal(isValidFruit({ ...goodFruit, price: "x" }), false);
+  assert.equal(isValidFruit({ ...goodFruit, price: "120" }), false);
+  assert.equal(isValidFruit({ ...goodFruit, price: 0 }), false);
+  assert.equal(isValidFruit({ ...goodFruit, price: -1 }), false);
+  assert.equal(isValidFruit({ ...goodFruit, price: NaN }), false);
+  assert.equal(isValidFruit({ ...goodFruit, price: Infinity }), false);
+  assert.equal(isValidFruit({ ...goodFruit, unit: "box" }), false);
+});
+
+// ---------- isValidBill ----------
+const goodBill = {
+  number: 5,
+  date: "2026-12-21T18:35:00.000Z",
+  items: [{ name: "Apple", price: 120, unit: "kg", qty: 1.5, lineTotal: 180 }],
+  discount: 10,
+  total: 170,
+};
+
+test("isValidBill: a good bill", () => {
+  assert.equal(isValidBill(goodBill), true);
+});
+
+test("isValidBill: a total of 0 is valid", () => {
+  assert.equal(isValidBill({ ...goodBill, discount: 180, total: 0 }), true);
+});
+
+test("isValidBill: rejects damaged bills", () => {
+  assert.equal(isValidBill(null), false);
+  assert.equal(isValidBill("bill"), false);
+  assert.equal(isValidBill({ ...goodBill, number: 0 }), false);
+  assert.equal(isValidBill({ ...goodBill, number: 1.5 }), false);
+  assert.equal(isValidBill({ ...goodBill, number: Infinity }), false);
+  assert.equal(isValidBill({ ...goodBill, number: "5" }), false);
+  assert.equal(isValidBill({ ...goodBill, date: "not a date" }), false);
+  assert.equal(isValidBill({ ...goodBill, date: undefined }), false);
+  assert.equal(isValidBill({ ...goodBill, total: null }), false); // NaN is saved as null
+  assert.equal(isValidBill({ ...goodBill, total: "abc" }), false);
+  assert.equal(isValidBill({ ...goodBill, total: -1 }), false);
+  assert.equal(isValidBill({ ...goodBill, discount: -1 }), false);
+  assert.equal(isValidBill({ ...goodBill, items: null }), false);
+  assert.equal(isValidBill({ ...goodBill, items: [] }), false);
+  assert.equal(isValidBill({ ...goodBill, items: [null] }), false);
+  assert.equal(isValidBill({ ...goodBill, items: [{ ...goodBill.items[0], qty: 0 }] }), false);
+  assert.equal(isValidBill({ ...goodBill, items: [{ ...goodBill.items[0], price: "x" }] }), false);
+  assert.equal(isValidBill({ ...goodBill, items: [{ ...goodBill.items[0], lineTotal: null }] }), false);
+  assert.equal(isValidBill({ ...goodBill, items: [{ ...goodBill.items[0], unit: "box" }] }), false);
 });

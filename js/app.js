@@ -16,6 +16,7 @@ import {
   billTotal,
   isSameLocalDay,
   salesTotal,
+  isValidBill,
 } from "./calc.js";
 
 // ---------- Settings ----------
@@ -151,10 +152,22 @@ function deleteFruit(id) {
   const fruit = fruits.find((f) => f.id === id);
   if (!fruit) return;
   if (!confirm(`Delete ${fruit.name}?`)) return;
-  fruits = fruits.filter((f) => f.id !== id);
-  saveFruits(fruits);
+  if (!trySaveFruits(fruits.filter((f) => f.id !== id))) return;
   if (editingId === id) resetForm(); // we were editing this one
   renderFruits();
+}
+
+// Save a new list of fruits. Only when saving works do we use it as the current list.
+// If the browser can't save (storage full or blocked), show a red message and keep the old list.
+function trySaveFruits(newList) {
+  try {
+    saveFruits(newList);
+  } catch (error) {
+    showError("Could not save. Your browser storage may be full or blocked.");
+    return false;
+  }
+  fruits = newList;
+  return true;
 }
 
 // Add or save changes when the form is submitted
@@ -183,22 +196,26 @@ fruitForm.addEventListener("submit", (event) => {
     return;
   }
 
+  // Build the new list first (the current list is not changed until saving works)
+  let newList;
   if (editingId === null) {
     // New fruit. The id is the current time in milliseconds plus random text.
-    fruits.push({
-      id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
-      name,
-      price,
-      unit: unitSelect.value,
-    });
+    newList = [
+      ...fruits,
+      {
+        id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+        name,
+        price,
+        unit: unitSelect.value,
+      },
+    ];
   } else {
-    const fruit = fruits.find((f) => f.id === editingId);
-    fruit.name = name;
-    fruit.price = price;
-    fruit.unit = unitSelect.value;
+    newList = fruits.map((f) =>
+      f.id === editingId ? { ...f, name, price, unit: unitSelect.value } : f
+    );
   }
 
-  saveFruits(fruits);
+  if (!trySaveFruits(newList)) return; // the form stays as it is, so you can try again
   resetForm();
   renderFruits();
 });
@@ -462,21 +479,28 @@ saveBillButton.addEventListener("click", () => {
     return;
   }
 
+  // Build the bill with a temporary number and check it BEFORE using up a real bill number
+  const draft = {
+    number: 1,
+    date: new Date().toISOString(),
+    items: billItems.map((item) => ({
+      name: item.name,
+      price: item.price,
+      unit: item.unit,
+      qty: item.qty,
+      lineTotal: lineTotal(item.price, item.qty),
+    })),
+    discount: Number(discountInput.value), // empty box becomes 0
+    total: billTotal(sub, discountInput.value),
+  };
+  if (!isValidBill(draft)) {
+    saveError.textContent = "This bill has an invalid amount, so it was not saved.";
+    return;
+  }
+
   let bill;
   try {
-    bill = {
-      number: getNextBillNumber(),
-      date: new Date().toISOString(),
-      items: billItems.map((item) => ({
-        name: item.name,
-        price: item.price,
-        unit: item.unit,
-        qty: item.qty,
-        lineTotal: lineTotal(item.price, item.qty),
-      })),
-      discount: Number(discountInput.value), // empty box becomes 0
-      total: billTotal(sub, discountInput.value),
-    };
+    bill = { ...draft, number: getNextBillNumber() };
     saveBills([...loadBills(), bill]);
   } catch (error) {
     // e.g. the browser's storage is full. Keep the bill on screen.

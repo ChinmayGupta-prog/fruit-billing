@@ -82,3 +82,46 @@ export function salesTotal(bills) {
   }
   return round2(sum);
 }
+
+// ---------- Checks for saved data (used when loading from storage) ----------
+
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+const isNumber = (value) => typeof value === "number" && Number.isFinite(value);
+const isUnit = (value) => value === "kg" || value === "piece";
+
+// Is this a good saved fruit: { id, name, price, unit }?
+export function isValidFruit(fruit) {
+  return (
+    typeof fruit === "object" &&
+    fruit !== null &&
+    isText(fruit.id) &&
+    isText(fruit.name) &&
+    isNumber(fruit.price) &&
+    fruit.price > 0 &&
+    isUnit(fruit.unit)
+  );
+}
+
+// Is this a good bill: { number, date, items, discount, total }?
+// A total of 0 is fine (a 100% discount). NaN, text and negatives are not.
+export function isValidBill(bill) {
+  if (typeof bill !== "object" || bill === null) return false;
+  if (!Number.isSafeInteger(bill.number) || bill.number < 1) return false;
+  if (typeof bill.date !== "string" || Number.isNaN(new Date(bill.date).getTime())) return false;
+  if (!isNumber(bill.discount) || bill.discount < 0) return false;
+  if (!isNumber(bill.total) || bill.total < 0) return false;
+  if (!Array.isArray(bill.items) || bill.items.length === 0) return false;
+  return bill.items.every(
+    (item) =>
+      typeof item === "object" &&
+      item !== null &&
+      isText(item.name) &&
+      isNumber(item.price) &&
+      item.price > 0 &&
+      isUnit(item.unit) &&
+      isNumber(item.qty) &&
+      item.qty > 0 &&
+      isNumber(item.lineTotal) &&
+      item.lineTotal >= 0
+  );
+}
