@@ -1,5 +1,5 @@
 # Fruit Vendor Billing App
-
+**Live app:** https://chinmaygupta-prog.github.io/fruit-billing/
 A simple phone-first web app that works out bills for a fruit stall.
 
 ## Who it's for
