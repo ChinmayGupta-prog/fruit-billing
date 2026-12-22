@@ -59,3 +59,26 @@ export function billTotal(subtotalAmount, discount) {
   const discountNumber = isEmpty(discount) ? 0 : Number(discount);
   return Math.round(subtotalAmount - discountNumber);
 }
+
+// Are two dates on the same calendar day in the phone's LOCAL time?
+// Bills store dates as UTC text, which can show a different day than the local
+// one (e.g. 00:05 in India is still "yesterday" in UTC). So we never compare
+// that text. We turn each into a Date and compare its local year, month and day.
+export function isSameLocalDay(dateA, dateB) {
+  const a = new Date(dateA);
+  const b = new Date(dateB);
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  ); // an invalid date gives NaN, which is never equal, so the answer is false
+}
+
+// Sum of the totals of a list of bills
+export function salesTotal(bills) {
+  let sum = 0;
+  for (const bill of bills) {
+    sum += Number(bill.total);
+  }
+  return round2(sum);
+}

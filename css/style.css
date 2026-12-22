@@ -371,6 +371,36 @@ body {
   font-weight: bold;
 }
 
+/* ---------- Sales tab ---------- */
+.sales-date {
+  margin: 0;
+}
+
+.sales-list {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.sales-list .empty-note {
+  margin: 0;
+}
+
+.sales-row {
+  width: 100%;
+  min-height: 56px;
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  font-size: 18px;
+  font-family: inherit;
+  text-align: left;
+  border: 1px solid #9db39d;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1f2a1f;
+  cursor: pointer;
+}
+
 /* ---------- Printing: only the receipt ---------- */
 @media print {
   @page {
@@ -383,12 +413,12 @@ body {
     font-size: 11pt;
   }
 
+  /* Hidden tabs are already display:none, so only the visible tab's receipt prints.
+     Everything else that could be on screen is hidden here. */
   .app-header,
   .tab-bar,
   #bill-form,
-  #tab-fruits,
-  #tab-sales,
-  #receipt-view .form-buttons {
+  .no-print {
     display: none !important;
   }
 

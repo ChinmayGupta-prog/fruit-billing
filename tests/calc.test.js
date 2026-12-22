@@ -1,4 +1,8 @@
 // Tests for js/calc.js. Run with: npm test
+// Dates depend on the computer's timezone. Fix it to India so the midnight test
+// is meaningful on any computer (set before any date is created).
+process.env.TZ = "Asia/Kolkata";
+
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -8,6 +12,8 @@ import {
   subtotal,
   checkDiscount,
   billTotal,
+  isSameLocalDay,
+  salesTotal,
 } from "../js/calc.js";
 
 // ---------- lineTotal ----------
@@ -115,4 +121,46 @@ test("billTotal: rounds to the nearest rupee", () => {
 
 test("billTotal: full discount gives 0", () => {
   assert.equal(billTotal(100, 100), 0);
+});
+
+// ---------- isSameLocalDay ----------
+test("timezone is India for these tests (UTC+5:30)", () => {
+  // 00:05 local on 21 Dec is 18:35 UTC on 20 Dec
+  assert.equal(new Date(2026, 11, 21, 0, 5).toISOString(), "2026-12-20T18:35:00.000Z");
+});
+
+test("isSameLocalDay: two times on the same day", () => {
+  assert.equal(isSameLocalDay(new Date(2026, 11, 21, 9, 0), new Date(2026, 11, 21, 18, 30)), true);
+});
+
+test("isSameLocalDay: bill made just after midnight local time counts as today", () => {
+  const bill = { date: new Date(2026, 11, 21, 0, 5).toISOString() }; // saved as "2026-12-20T18:35..."
+  const now = new Date(2026, 11, 21, 15, 0);
+  assert.ok(bill.date.startsWith("2026-12-20")); // the UTC text shows the 20th
+  assert.equal(isSameLocalDay(bill.date, now), true); // but locally it is the 21st
+});
+
+test("isSameLocalDay: just before midnight is the previous day", () => {
+  const lateNight = new Date(2026, 11, 20, 23, 55);
+  const afterMidnight = new Date(2026, 11, 21, 0, 5);
+  assert.equal(isSameLocalDay(lateNight, afterMidnight), false);
+});
+
+test("isSameLocalDay: same day number in another month or year is different", () => {
+  assert.equal(isSameLocalDay(new Date(2026, 11, 21), new Date(2026, 10, 21)), false);
+  assert.equal(isSameLocalDay(new Date(2026, 11, 21), new Date(2025, 11, 21)), false);
+});
+
+test("isSameLocalDay: invalid date is not the same day", () => {
+  assert.equal(isSameLocalDay("not a date", new Date()), false);
+  assert.equal(isSameLocalDay(undefined, new Date()), false);
+});
+
+// ---------- salesTotal ----------
+test("salesTotal: adds up bill totals", () => {
+  assert.equal(salesTotal([{ total: 210 }, { total: 90 }, { total: 1 }]), 301);
+});
+
+test("salesTotal: no bills is 0", () => {
+  assert.equal(salesTotal([]), 0);
 });

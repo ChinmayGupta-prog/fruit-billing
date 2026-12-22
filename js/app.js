@@ -7,7 +7,16 @@ import {
   getNextBillNumber,
 } from "./storage.js";
 // ALL math and input checks come from calc.js
-import { lineTotal, checkQty, addQty, subtotal, checkDiscount, billTotal } from "./calc.js";
+import {
+  lineTotal,
+  checkQty,
+  addQty,
+  subtotal,
+  checkDiscount,
+  billTotal,
+  isSameLocalDay,
+  salesTotal,
+} from "./calc.js";
 
 // ---------- Settings ----------
 // Change the shop name here. It is the only place it is written.
@@ -35,6 +44,9 @@ function showTab(tabId) {
 
   // Reload the fruit buttons every time New Bill opens, so new fruits appear
   if (tabId === "tab-bill") renderBillFruits();
+
+  // Reload the bills every time Sales opens (this only reads, it never touches the bill in progress)
+  if (tabId === "tab-sales") renderSales();
 }
 
 // When a tab button is tapped, show its section
@@ -388,20 +400,27 @@ function resetBill() {
 // ---------- Save and receipt ----------
 // =====================================================
 
-// Fill in the receipt from a saved bill and show it instead of the bill form
-function showReceipt(bill) {
+// Indian date and time, e.g. 21/12/2026 and 10:45 am
+function formatDate(date) {
+  return date.toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+function formatTime(date) {
+  return date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
+}
+
+// Build a receipt for a saved bill. Used by BOTH the New Bill and Sales tabs.
+function buildReceipt(bill) {
+  // Copy the layout from the <template> in index.html
+  const receipt = document.getElementById("receipt-template").content.firstElementChild.cloneNode(true);
+  const part = (name) => receipt.querySelector(name);
+
   // textContent everywhere, so names can never run as code
-  document.getElementById("receipt-shop").textContent = SHOP_NAME;
-  document.getElementById("receipt-number").textContent = `Bill No. ${bill.number}`;
-
-  // Indian format, e.g. 21/12/2026, 10:45 am
+  part(".r-shop").textContent = SHOP_NAME;
+  part(".r-number").textContent = `Bill No. ${bill.number}`;
   const when = new Date(bill.date);
-  const day = when.toLocaleDateString("en-IN", { day: "2-digit", month: "2-digit", year: "numeric" });
-  const time = when.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true });
-  document.getElementById("receipt-date").textContent = `${day}, ${time}`;
+  part(".r-date").textContent = `${formatDate(when)}, ${formatTime(when)}`;
 
-  const list = document.getElementById("receipt-lines");
-  list.textContent = "";
+  const list = part(".r-lines");
   bill.items.forEach((item) => {
     const row = document.createElement("li");
     const name = document.createElement("div");
@@ -417,10 +436,15 @@ function showReceipt(bill) {
     list.appendChild(row);
   });
 
-  document.getElementById("receipt-subtotal").textContent = `₹${subtotal(bill.items).toFixed(2)}`;
-  document.getElementById("receipt-discount").textContent = `₹${bill.discount.toFixed(2)}`;
-  document.getElementById("receipt-total").textContent = `₹${bill.total}`;
+  part(".r-subtotal").textContent = `₹${subtotal(bill.items).toFixed(2)}`;
+  part(".r-discount").textContent = `₹${bill.discount.toFixed(2)}`;
+  part(".r-total").textContent = `₹${bill.total}`;
+  return receipt;
+}
 
+// Show the receipt on the New Bill tab, instead of the bill form
+function showReceipt(bill) {
+  document.getElementById("receipt-mount").replaceChildren(buildReceipt(bill));
   billFormView.hidden = true;
   receiptView.hidden = false;
   window.scrollTo(0, 0);
@@ -471,6 +495,65 @@ document.getElementById("new-bill").addEventListener("click", () => {
   billFormView.hidden = false;
   window.scrollTo(0, 0);
 });
+
+// =====================================================
+// ---------- Sales tab ----------
+// =====================================================
+const salesOverview = document.getElementById("sales-overview");
+const salesReceiptView = document.getElementById("sales-receipt-view");
+const salesList = document.getElementById("sales-list");
+
+// Read the saved bills and show today's summary and list.
+// Only reads from storage. It never changes the saved bills or the bill in progress.
+function renderSales() {
+  const now = new Date();
+
+  // Back to the list view (not an old receipt)
+  salesReceiptView.hidden = true;
+  salesOverview.hidden = false;
+
+  // Today's bills only (compared in local time), newest first
+  const todays = loadBills()
+    .filter((bill) => bill && isSameLocalDay(bill.date, now))
+    .sort((a, b) => new Date(b.date) - new Date(a.date) || b.number - a.number);
+
+  document.getElementById("sales-date").textContent = now.toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  document.getElementById("sales-count").textContent = todays.length;
+  document.getElementById("sales-total").textContent = `₹${salesTotal(todays)}`;
+
+  salesList.textContent = "";
+  if (todays.length === 0) {
+    const note = document.createElement("li");
+    note.className = "empty-note";
+    note.textContent = "No bills yet today.";
+    salesList.appendChild(note);
+    return;
+  }
+
+  todays.forEach((bill) => {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sales-row";
+    button.textContent = `Bill ${bill.number} · ${formatTime(new Date(bill.date))} · ₹${bill.total}`;
+    button.addEventListener("click", () => {
+      document.getElementById("sales-receipt-mount").replaceChildren(buildReceipt(bill));
+      salesOverview.hidden = true;
+      salesReceiptView.hidden = false;
+      window.scrollTo(0, 0);
+    });
+    item.appendChild(button);
+    salesList.appendChild(item);
+  });
+}
+
+document.getElementById("sales-print").addEventListener("click", () => window.print());
+document.getElementById("sales-back").addEventListener("click", renderSales);
 
 // When the app opens, start on "New Bill" (kept at the end so everything above is ready)
 renderBill();

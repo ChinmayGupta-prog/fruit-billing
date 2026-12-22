@@ -53,21 +53,10 @@
       <button id="clear-bill" type="button" class="secondary-button clear-button">Clear bill</button>
       </div>
 
-      <!-- Receipt, shown after saving. app.js fills it in. This is the only thing printed. -->
+      <!-- Receipt, shown after saving. app.js puts the receipt into the mount. -->
       <div id="receipt-view" hidden>
-        <div class="receipt">
-          <h2 id="receipt-shop"></h2>
-          <p id="receipt-number"></p>
-          <p id="receipt-date"></p>
-          <ul id="receipt-lines"></ul>
-          <dl class="receipt-summary">
-            <div><dt>Subtotal</dt><dd id="receipt-subtotal"></dd></div>
-            <div><dt>Discount</dt><dd id="receipt-discount"></dd></div>
-            <div class="total-row"><dt>Total</dt><dd id="receipt-total"></dd></div>
-          </dl>
-          <p class="receipt-thanks">Thank you! Visit again.</p>
-        </div>
-        <div class="form-buttons">
+        <div id="receipt-mount"></div>
+        <div class="form-buttons no-print">
           <button id="print-bill" type="button" class="primary-button">Print</button>
           <button id="new-bill" type="button" class="secondary-button">New bill</button>
         </div>
@@ -105,7 +94,25 @@
     </section>
 
     <section id="tab-sales" class="tab-section" hidden>
-      <h2>Sales — coming soon</h2>
+      <!-- Today's summary and list. Hidden while a receipt is open. -->
+      <div id="sales-overview" class="no-print">
+        <h2>Sales today</h2>
+        <p id="sales-date" class="sales-date"></p>
+        <dl class="bill-summary">
+          <div><dt>Bills today</dt><dd id="sales-count">0</dd></div>
+          <div class="total-row"><dt>Total sales</dt><dd id="sales-total">₹0</dd></div>
+        </dl>
+        <ul id="sales-list" class="sales-list"></ul>
+      </div>
+
+      <!-- An old receipt, opened from the list -->
+      <div id="sales-receipt-view" hidden>
+        <div id="sales-receipt-mount"></div>
+        <div class="form-buttons no-print">
+          <button id="sales-print" type="button" class="primary-button">Print</button>
+          <button id="sales-back" type="button" class="secondary-button">Back</button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -115,6 +122,22 @@
     <button class="tab-button" data-tab="tab-fruits" type="button">Fruits</button>
     <button class="tab-button" data-tab="tab-sales" type="button">Sales</button>
   </nav>
+
+  <!-- One receipt layout, used by both New Bill and Sales. app.js copies it and fills it in. -->
+  <template id="receipt-template">
+    <div class="receipt">
+      <h2 class="r-shop"></h2>
+      <p class="r-number"></p>
+      <p class="r-date"></p>
+      <ul class="r-lines"></ul>
+      <dl class="receipt-summary">
+        <div><dt>Subtotal</dt><dd class="r-subtotal"></dd></div>
+        <div><dt>Discount</dt><dd class="r-discount"></dd></div>
+        <div class="total-row"><dt>Total</dt><dd class="r-total"></dd></div>
+      </dl>
+      <p class="receipt-thanks">Thank you! Visit again.</p>
+    </div>
+  </template>
 
   <script type="module" src="js/app.js"></script>
 </body>
