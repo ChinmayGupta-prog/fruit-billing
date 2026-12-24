@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Apple: drawn for this project, free to use -->
+  <path d="M60 38C50 28 24 30 20 58C17 84 36 108 50 108C56 108 58 105 60 105C62 105 64 108 70 108C84 108 103 84 100 58C96 30 70 28 60 38Z" fill="#e53935"/>
+  <ellipse cx="40" cy="62" rx="7" ry="14" fill="#ffffff" opacity="0.3" transform="rotate(15 40 62)"/>
+  <path d="M60 38C60 28 62 20 68 14" fill="none" stroke="#6d4c41" stroke-width="5" stroke-linecap="round"/>
+  <path d="M64 26C72 14 88 14 94 20C88 32 72 34 64 26Z" fill="#43a047"/>
+</svg>

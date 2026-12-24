@@ -2,12 +2,29 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <!-- Makes the page fit a phone screen instead of shrinking like a desktop page -->
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Makes the page fit a phone screen instead of shrinking like a desktop page.
+       viewport-fit=cover lets the page use the whole screen, so env(safe-area-inset-*) works on phones with a gesture bar. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Fruit Billing</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- Decorative background (gradients and floating fruits). Not part of the content: it is ignored by
+       screen readers and never blocks taps. The look of the current tab is set by data-active-tab on <body>. -->
+  <div class="backdrop" aria-hidden="true">
+    <div class="bg-layer bg-bill"></div>
+    <div class="bg-layer bg-fruits"></div>
+    <div class="bg-layer bg-sales"></div>
+    <div class="fruit f1"><img src="img/apple.svg" alt="" width="96" height="96"></div>
+    <div class="fruit f2"><img src="img/banana.svg" alt="" width="96" height="96"></div>
+    <div class="fruit f3"><img src="img/mango.svg" alt="" width="96" height="96"></div>
+    <div class="fruit f4"><img src="img/orange.svg" alt="" width="96" height="96"></div>
+    <div class="fruit f5"><img src="img/apple.svg" alt="" width="96" height="96"></div>
+    <div class="fruit f6"><img src="img/banana.svg" alt="" width="96" height="96"></div>
+    <div class="fruit f7"><img src="img/mango.svg" alt="" width="96" height="96"></div>
+    <div class="fruit f8"><img src="img/orange.svg" alt="" width="96" height="96"></div>
+  </div>
+
   <!-- The shop name is filled in by app.js from one constant -->
   <header class="app-header">
     <h1 id="shop-name"></h1>
@@ -18,13 +35,13 @@
     <section id="tab-bill" class="tab-section">
       <!-- The bill being made. Hidden while the receipt is shown. -->
       <div id="bill-form">
-      <h2>New Bill</h2>
+      <h2 class="page-title">New Bill</h2>
 
       <!-- Big fruit buttons (or a note if there are no fruits). Drawn by app.js -->
       <div id="bill-fruit-buttons" class="bill-fruit-buttons"></div>
 
       <!-- Appears after a fruit is tapped. A form so the Enter key also adds. -->
-      <form id="qty-form" class="qty-form" novalidate hidden>
+      <form id="qty-form" class="qty-form card" novalidate hidden>
         <p id="qty-fruit-label" class="qty-fruit-label"></p>
         <div class="qty-row">
           <input id="bill-qty" type="number" step="any" inputmode="decimal" aria-label="Quantity">
@@ -37,26 +54,30 @@
       <!-- Lines added to the bill -->
       <ul id="bill-lines" class="bill-lines"></ul>
 
-      <label for="bill-discount" class="bill-label">Discount ₹ (optional)</label>
-      <input id="bill-discount" class="bill-input" type="number" step="any" inputmode="decimal">
-      <p id="discount-error" class="error-message" role="alert"></p>
+      <div class="card">
+        <label for="bill-discount" class="bill-label">Discount ₹ (optional)</label>
+        <input id="bill-discount" class="bill-input" type="number" step="any" inputmode="decimal">
+        <p id="discount-error" class="error-message" role="alert"></p>
+      </div>
 
       <!-- Numbers come from calc.js -->
-      <dl class="bill-summary">
+      <dl class="bill-summary card">
         <div><dt>Subtotal</dt><dd id="sum-subtotal">₹0.00</dd></div>
         <div><dt>Discount</dt><dd id="sum-discount">₹0.00</dd></div>
         <div class="total-row"><dt>Total</dt><dd id="sum-total">₹0</dd></div>
       </dl>
 
-      <p id="save-error" class="error-message" role="alert"></p>
-      <button id="save-bill" type="button" class="primary-button save-button">Save bill</button>
-      <button id="clear-bill" type="button" class="secondary-button clear-button">Clear bill</button>
+      <div class="card">
+        <p id="save-error" class="error-message" role="alert"></p>
+        <button id="save-bill" type="button" class="primary-button save-button">Save bill</button>
+        <button id="clear-bill" type="button" class="secondary-button clear-button">Clear bill</button>
+      </div>
       </div>
 
       <!-- Receipt, shown after saving. app.js puts the receipt into the mount. -->
       <div id="receipt-view" hidden>
         <div id="receipt-mount"></div>
-        <div class="form-buttons no-print">
+        <div class="form-buttons card no-print">
           <button id="print-bill" type="button" class="primary-button">Print</button>
           <button id="new-bill" type="button" class="secondary-button">New bill</button>
         </div>
@@ -64,10 +85,10 @@
     </section>
 
     <section id="tab-fruits" class="tab-section" hidden>
-      <h2>Fruits</h2>
+      <h2 class="page-title">Fruits</h2>
 
       <!-- Add / edit form. novalidate: our own red message is shown instead of the browser's popup. -->
-      <form id="fruit-form" novalidate>
+      <form id="fruit-form" class="card" novalidate>
         <label for="fruit-name">Name</label>
         <input id="fruit-name" type="text" autocomplete="off">
 
@@ -96,9 +117,9 @@
     <section id="tab-sales" class="tab-section" hidden>
       <!-- Today's summary and list. Hidden while a receipt is open. -->
       <div id="sales-overview" class="no-print">
-        <h2>Sales today</h2>
+        <h2 class="page-title">Sales today</h2>
         <p id="sales-date" class="sales-date"></p>
-        <dl class="bill-summary">
+        <dl class="bill-summary card">
           <div><dt>Bills today</dt><dd id="sales-count">0</dd></div>
           <div class="total-row"><dt>Total sales</dt><dd id="sales-total">₹0</dd></div>
         </dl>
@@ -108,7 +129,7 @@
       <!-- An old receipt, opened from the list -->
       <div id="sales-receipt-view" hidden>
         <div id="sales-receipt-mount"></div>
-        <div class="form-buttons no-print">
+        <div class="form-buttons card no-print">
           <button id="sales-print" type="button" class="primary-button">Print</button>
           <button id="sales-back" type="button" class="secondary-button">Back</button>
         </div>
@@ -118,9 +139,20 @@
 
   <!-- Tab bar fixed at the bottom. data-tab says which section a button shows. -->
   <nav class="tab-bar">
-    <button class="tab-button active" data-tab="tab-bill" type="button">New Bill</button>
-    <button class="tab-button" data-tab="tab-fruits" type="button">Fruits</button>
-    <button class="tab-button" data-tab="tab-sales" type="button">Sales</button>
+    <!-- The highlight that slides under the active tab (moved by CSS) -->
+    <span class="tab-indicator" aria-hidden="true"></span>
+    <button class="tab-button active" data-tab="tab-bill" type="button">
+      <svg class="tab-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+      <span>New Bill</span>
+    </button>
+    <button class="tab-button" data-tab="tab-fruits" type="button">
+      <svg class="tab-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2-2-7-1-7 4 0 4 3 9 5 9 1 0 1-.5 2-.5s1 .5 2 .5c2 0 5-5 5-9 0-5-5-6-7-4z"/><path d="M12 7c0-2 1-3 2-4"/></svg>
+      <span>Fruits</span>
+    </button>
+    <button class="tab-button" data-tab="tab-sales" type="button">
+      <svg class="tab-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+      <span>Sales</span>
+    </button>
   </nav>
 
   <!-- One receipt layout, used by both New Bill and Sales. app.js copies it and fills it in. -->

@@ -43,6 +43,9 @@ function showTab(tabId) {
     button.classList.toggle("active", button.dataset.tab === tabId);
   });
 
+  // Tell the CSS which tab is open (it changes the colours, fruits and tab-bar highlight)
+  document.body.dataset.activeTab = tabId;
+
   // Reload the fruit buttons every time New Bill opens, so new fruits appear
   if (tabId === "tab-bill") renderBillFruits();
 

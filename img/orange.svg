@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Orange: drawn for this project, free to use -->
+  <circle cx="60" cy="66" r="42" fill="#fb8c00"/>
+  <ellipse cx="44" cy="52" rx="7" ry="14" fill="#ffffff" opacity="0.3" transform="rotate(30 44 52)"/>
+  <circle cx="72" cy="78" r="2" fill="#ef6c00"/>
+  <circle cx="58" cy="88" r="2" fill="#ef6c00"/>
+  <circle cx="82" cy="60" r="2" fill="#ef6c00"/>
+  <circle cx="64" cy="64" r="2" fill="#ef6c00"/>
+  <path d="M60 25C62 18 66 14 70 12" fill="none" stroke="#6d4c41" stroke-width="4" stroke-linecap="round"/>
+  <path d="M62 26C70 14 88 14 94 22C86 32 70 34 62 26Z" fill="#43a047"/>
+</svg>

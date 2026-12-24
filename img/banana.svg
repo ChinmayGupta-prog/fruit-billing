@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Banana: drawn for this project, free to use -->
+  <path d="M22 34C26 84 70 108 104 72C108 66 100 60 95 66C74 90 46 80 38 36C36 26 20 24 22 34Z" fill="#fdd835" stroke="#f9a825" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 44C48 74 66 84 88 74" fill="none" stroke="#f9a825" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <path d="M22 34C20 24 36 26 38 36L34 38C30 30 24 30 22 34Z" fill="#6d4c41"/>
+  <circle cx="100" cy="68" r="4" fill="#6d4c41"/>
+</svg>

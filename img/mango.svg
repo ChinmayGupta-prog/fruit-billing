@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Mango: drawn for this project, free to use -->
+  <path d="M30 90C14 62 30 24 66 22C98 20 108 54 94 82C82 106 46 112 30 90Z" fill="#ffb300"/>
+  <path d="M66 22C98 20 108 54 94 82C90 88 84 92 78 95C92 70 88 40 66 22Z" fill="#e53935" opacity="0.4"/>
+  <ellipse cx="46" cy="52" rx="6" ry="13" fill="#ffffff" opacity="0.3" transform="rotate(25 46 52)"/>
+  <path d="M66 22C66 16 68 12 72 9" fill="none" stroke="#6d4c41" stroke-width="4" stroke-linecap="round"/>
+  <path d="M70 18C78 8 94 8 100 14C94 26 78 28 70 18Z" fill="#2e7d32"/>
+</svg>
