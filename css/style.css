@@ -2,9 +2,17 @@
    Fruit Billing styles (phone-first)
    Rules: text is at least 18px, buttons at least 48px tall,
    and only transform and opacity are ever animated.
+   On laptops the page never scrolls: each tab fits the window and only
+   the lists inside it scroll (see "App shell" below). On phones the page
+   scrolls normally when the content is longer than the screen.
    ===================================================== */
 
 /* ---------- Basics ---------- */
+:root {
+  --bar-h: 52px;              /* height of the tab bar */
+  --bar-gap: 10px;            /* space between the tab bar and the bottom of the screen */
+}
+
 * {
   box-sizing: border-box; /* padding doesn't make things wider than we set */
   -webkit-tap-highlight-color: transparent;
@@ -14,7 +22,7 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 18px;            /* large, easy to read */
-  background: #d4f5d0;        /* shown only if the gradients fail to load */
+  background: #e8f7e6;        /* shown only if the gradients fail to load */
   color: #1a1a1a;
 }
 
@@ -29,6 +37,20 @@ body[data-active-tab="tab-fruits"] {
 
 body[data-active-tab="tab-sales"] {
   --accent: #4a148c;          /* purple */
+}
+
+/* Text that is hidden on screen but still read by screen readers */
+.sr-only,
+.page-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ---------- Background: gradients and floating fruits ---------- */
@@ -51,15 +73,15 @@ body[data-active-tab="tab-sales"] {
 
 .bg-bill {
   opacity: 1;                 /* New Bill is the default */
-  background: linear-gradient(165deg, #d4f5d0 0%, #8fdc96 50%, #4fb26a 100%);
+  background: linear-gradient(165deg, #e8f7e6 0%, #bfe6c2 50%, #8fcc9d 100%);
 }
 
 .bg-fruits {
-  background: linear-gradient(165deg, #ffe9c7 0%, #ffbe73 50%, #f5873a 100%);
+  background: linear-gradient(165deg, #fff1de 0%, #fcd9a8 50%, #f3b878 100%);
 }
 
 .bg-sales {
-  background: linear-gradient(165deg, #eadcff 0%, #b99cf0 50%, #8160d0 100%);
+  background: linear-gradient(165deg, #f2eaff 0%, #d6c2f6 50%, #b9a2e3 100%);
 }
 
 body[data-active-tab="tab-fruits"] .bg-bill,
@@ -79,7 +101,7 @@ body[data-active-tab="tab-sales"] .bg-sales {
   top: 0;
   left: 0;
   width: var(--s, 88px);
-  opacity: 0.45;              /* soft, so fruits never compete with the bill */
+  opacity: 0.3;               /* soft, so fruits never compete with the bill */
   will-change: transform;
   --x: var(--x1);
   --y: var(--y1);
@@ -122,29 +144,42 @@ body[data-active-tab="tab-sales"] .fruit {
 .f7 { --s: 60px; --t: 9s;  --d: -7s; --x1: 68vw; --y1: 70vh; --r1: 12deg;  --x2: 12vw; --y2: 84vh; --r2: -8deg;  --x3: 76vw; --y3: 10vh; --r3: -6deg; }
 .f8 { --s: 60px; --t: 10s; --d: -8s; --x1: 40vw; --y1: 88vh; --r1: 0deg;   --x2: 44vw; --y2: 8vh;  --r2: 10deg;  --x3: 22vw; --y3: 88vh; --r3: 18deg; }
 
-/* ---------- Header: a floating white card ---------- */
+/* ---------- Header: a white card at the top ---------- */
 .app-header {
-  position: sticky;
-  top: max(8px, env(safe-area-inset-top));
-  z-index: 10;
+  position: relative;         /* relative + z-index keeps it above the background */
+  z-index: 1;
   width: min(448px, calc(100% - 32px));
-  margin: max(8px, env(safe-area-inset-top)) auto 0;
-  padding: 10px 16px;
+  margin: max(6px, env(safe-area-inset-top)) auto 0;
+  padding: 4px 12px;
   background: #ffffff;
   color: #1a1a1a;
   text-align: center;
-  border-radius: 20px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  border-radius: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
 .app-header h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 22px;
+}
+
+/* The current tab's name is shown in the header (the CSS reads data-active-tab) */
+.app-header h1::after {
+  content: " · New Bill";
+  font-weight: normal;
+  color: #455a64;
+}
+
+body[data-active-tab="tab-fruits"] .app-header h1::after {
+  content: " · Fruits";
+}
+
+body[data-active-tab="tab-sales"] .app-header h1::after {
+  content: " · Sales";
 }
 
 /* ---------- Main content ---------- */
-/* The tab bar is 76px tall and floats 12px above the bottom (plus the phone's gesture-bar space),
-   so the bottom padding is bigger than all of that. Content is never covered. */
 .app-main {
   position: relative;
   z-index: 1;
@@ -153,7 +188,7 @@ body[data-active-tab="tab-sales"] .fruit {
   padding: 16px;
   padding-left: max(16px, env(safe-area-inset-left));
   padding-right: max(16px, env(safe-area-inset-right));
-  padding-bottom: calc(76px + 12px + env(safe-area-inset-bottom, 0px) + 20px);
+  padding-bottom: calc(var(--bar-h) + var(--bar-gap) + env(safe-area-inset-bottom, 0px) + 20px);
 }
 
 /* The "hidden" attribute hides a section; make sure nothing overrides it */
@@ -161,24 +196,18 @@ body[data-active-tab="tab-sales"] .fruit {
   display: none;
 }
 
-/* Page titles are small white pills, so they are readable on any gradient */
-.page-title {
-  display: inline-block;
-  margin: 0 0 12px;
-  padding: 6px 16px;
-  font-size: 24px;
-  background: #ffffff;
-  border-radius: 999px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+.col {
+  min-width: 0;
 }
 
 /* ---------- Cards: solid white, rounded, dark text ---------- */
 .card {
-  margin: 0 0 12px;
-  padding: 16px;
+  margin: 0 0 10px;
+  padding: 12px;
   background: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  border-radius: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 }
 
 /* ---------- Tab bar: rounded, floating, with a sliding highlight ---------- */
@@ -187,27 +216,27 @@ body[data-active-tab="tab-sales"] .fruit {
   z-index: 20;
   left: 0;
   right: 0;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px)); /* space for the gesture bar */
+  bottom: calc(var(--bar-gap) + env(safe-area-inset-bottom, 0px)); /* space for the gesture bar */
   width: min(448px, calc(100% - 24px));
-  height: 76px;
+  height: var(--bar-h);
   margin: 0 auto;
-  padding: 6px;
+  padding: 2px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   background: #ffffff;
-  border-radius: 28px;
+  border-radius: 26px;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
 
 /* The highlight is one third of the bar wide. It slides by moving with transform. */
 .tab-indicator {
   position: absolute;
-  top: 6px;
-  bottom: 6px;
-  left: 6px;
-  width: calc((100% - 12px) / 3);
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc((100% - 4px) / 3);
   background: #263238;
-  border-radius: 22px;
+  border-radius: 24px;
   transform: translateX(0);
   transition: transform 0.35s cubic-bezier(0.4, 0.1, 0.2, 1);
 }
@@ -226,15 +255,21 @@ body[data-active-tab="tab-sales"] .tab-indicator {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-height: 64px;           /* big tap target (48px minimum) */
+  gap: 0;
+  min-height: 48px;           /* big tap target (48px minimum) */
   padding: 0;
   font-size: 18px;
+  line-height: 1.1;
   font-family: inherit;
   border: none;
   background: transparent;
   color: #37474f;
   cursor: pointer;
+}
+
+.tab-icon {
+  width: 18px;
+  height: 18px;
 }
 
 /* The current tab: white text on the dark highlight */
@@ -247,11 +282,11 @@ body[data-active-tab="tab-sales"] .tab-indicator {
 .form-buttons {
   display: flex;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .form-buttons.card {
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
 .primary-button,
@@ -302,8 +337,8 @@ body[data-active-tab="tab-sales"] .tab-indicator {
 
 /* Red message (empty = takes no space) */
 .error-message {
-  margin: 12px 0 0;
-  padding: 8px 12px;
+  margin: 8px 0 0;
+  padding: 6px 10px;
   color: #b71c1c;
   font-weight: bold;
   background: #ffffff;
@@ -317,30 +352,28 @@ body[data-active-tab="tab-sales"] .tab-indicator {
 
 /* A note like "No bills yet today." */
 .empty-note {
-  margin: 0 0 12px;
-  padding: 16px;
+  margin: 0 0 10px;
+  padding: 12px;
   color: #37474f;
   background: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  border-radius: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 }
 
 /* ---------- Fruits tab ---------- */
-#fruit-form label {
-  display: block;
-  margin-top: 12px;
-  font-weight: bold;
-}
-
-#fruit-form label:first-child {
-  margin-top: 0;
+/* Compact form: name on one row, price and unit side by side, then the button */
+#fruit-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: center;
 }
 
 #fruit-form input,
 #fruit-form select {
   width: 100%;
   min-height: 48px;           /* big tap target */
-  margin-top: 4px;
   padding: 8px 12px;
   font-size: 18px;
   font-family: inherit;
@@ -350,56 +383,96 @@ body[data-active-tab="tab-sales"] .tab-indicator {
   color: #1a1a1a;
 }
 
+#fruit-name {
+  grid-column: 1 / -1;
+}
+
+#fruit-price {
+  grid-column: 1;
+}
+
+#fruit-unit {
+  grid-column: 2;
+}
+
+#fruit-form .form-buttons {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+#fruit-form .error-message {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 .fruit-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
+/* Name on the left, Edit and Delete on the right. They wrap under the name if there is no room. */
 .fruit-list li {
-  margin: 0 0 12px;
-  padding: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 8px;
+  padding: 8px 8px 8px 14px;
   background: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  border-radius: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.fruit-list li > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fruit-list li.empty-note {
+  display: block;
+  padding: 12px;
 }
 
 .fruit-actions {
   display: flex;
   gap: 8px;
-  margin-top: 8px;
+  margin: 0 0 0 auto;
 }
 
 .fruit-actions .small-button {
-  flex: 1;
+  flex: none;
+  padding: 0 14px;
 }
 
 /* ---------- New Bill tab ---------- */
 .bill-fruit-buttons {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
-/* Colourful cards. The colours repeat every 4 buttons. */
+/* Soft green cards. The shade repeats every 4 buttons. */
 .fruit-pick {
-  min-height: 72px;           /* big tap target */
-  padding: 8px;
+  min-height: 56px;           /* big tap target */
+  padding: 4px 6px;
   font-size: 18px;
   font-family: inherit;
-  border: 3px solid transparent;
-  border-radius: 18px;
-  background: #ffcdd2;        /* red-ish */
+  border: 3px solid rgba(46, 125, 50, 0.22);
+  border-radius: 16px;
+  background: #e6f5e3;
   color: #1a1a1a;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
   cursor: pointer;
   transition: transform 0.12s ease;
 }
 
-.fruit-pick:nth-child(4n + 2) { background: #fff59d; } /* yellow */
-.fruit-pick:nth-child(4n + 3) { background: #ffcc80; } /* orange */
-.fruit-pick:nth-child(4n + 4) { background: #c5e1a5; } /* green */
+.fruit-pick:nth-child(4n + 2) { background: #d5eed2; }
+.fruit-pick:nth-child(4n + 3) { background: #e0f2d6; }
+.fruit-pick:nth-child(4n + 4) { background: #cbe9cf; }
 
 .fruit-pick small {
   display: block;
@@ -408,7 +481,8 @@ body[data-active-tab="tab-sales"] .tab-indicator {
 }
 
 .fruit-pick.selected {
-  border-color: #1a1a1a;
+  background: #ffffff;
+  border-color: #1b5e20;
   font-weight: bold;
 }
 
@@ -424,6 +498,9 @@ body[data-active-tab="tab-sales"] .tab-indicator {
 .qty-fruit-label {
   margin: 0 0 4px;
   font-weight: bold;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .qty-row {
@@ -453,16 +530,27 @@ body[data-active-tab="tab-sales"] .tab-indicator {
   padding: 0;
 }
 
+/* Shown when no fruit has been added yet */
+.bill-lines:empty::before {
+  content: "Tap a fruit to add it to the bill.";
+  display: block;
+  padding: 12px;
+  color: #263238;
+  background: rgba(255, 255, 255, 0.75);
+  border-radius: 14px;
+}
+
 .bill-lines li {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 12px;
-  padding: 10px 10px 10px 16px;
+  margin-bottom: 8px;
+  padding: 6px 6px 6px 14px;
   background: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  border-radius: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 }
 
 .remove-button {
@@ -479,15 +567,23 @@ body[data-active-tab="tab-sales"] .tab-indicator {
   transition: transform 0.12s ease;
 }
 
+/* Discount, totals and the Save button live in one compact card */
+.discount-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .bill-label {
-  display: block;
+  flex: none;
   font-weight: bold;
+  white-space: nowrap;
 }
 
 .bill-input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   min-height: 48px;
-  margin-top: 4px;
   padding: 8px 12px;
   font-size: 18px;
   font-family: inherit;
@@ -496,8 +592,13 @@ body[data-active-tab="tab-sales"] .tab-indicator {
   color: #1a1a1a;
 }
 
+.clear-button {
+  flex: none;
+  padding: 0 12px;
+}
+
 .bill-summary {
-  margin: 0 0 12px;
+  margin: 0;
 }
 
 .bill-summary div {
@@ -512,41 +613,69 @@ body[data-active-tab="tab-sales"] .tab-indicator {
   margin: 0;
 }
 
-/* The Total: large and bold */
+/* Subtotal and Discount side by side (they wrap if the numbers are big) */
+.checkout .bill-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-top: 6px;
+}
+
+.checkout .bill-summary div {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+/* The Total: large and bold, with the Save button beside it */
+.pay-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.pay-total {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.05;
+}
+
+.pay-label {
+  font-size: 18px;
+}
+
+#sum-total {
+  font-size: 32px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.save-button {
+  flex: none;
+  min-width: 132px;
+}
+
+/* Total sales on the Sales tab: also large and bold */
 .bill-summary .total-row {
   border-top: 2px solid #cfd8dc;
   margin-top: 6px;
-  padding-top: 10px;
-  font-size: 34px;
+  padding-top: 8px;
+  font-size: 32px;
   font-weight: bold;
   line-height: 1.2;
 }
 
-.clear-button {
-  width: 100%;
-}
-
-/* ---------- Save button and receipt ---------- */
-.save-button {
-  width: 100%;
-  margin-bottom: 8px;
-}
-
-.save-button + .clear-button {
-  margin-bottom: 0;
-}
-
-.card > .error-message:first-child {
-  margin-top: 0;
-  margin-bottom: 12px;
-}
-
+/* ---------- Receipt ---------- */
 .receipt {
-  margin: 0 0 12px;
-  padding: 20px;
+  margin: 0 0 10px;
+  padding: 16px;
   background: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  border-radius: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 }
 
 .receipt h2,
@@ -592,11 +721,8 @@ body[data-active-tab="tab-sales"] .tab-indicator {
 
 /* ---------- Sales tab ---------- */
 .sales-date {
-  display: inline-block;
-  margin: 0 0 12px 8px;
-  padding: 4px 14px;
-  background: #ffffff;
-  border-radius: 999px;
+  margin: 0 0 4px;
+  color: #37474f;
 }
 
 .sales-list {
@@ -607,19 +733,379 @@ body[data-active-tab="tab-sales"] .tab-indicator {
 
 .sales-row {
   width: 100%;
-  min-height: 56px;
-  margin-bottom: 12px;
-  padding: 8px 16px;
+  min-height: 52px;
+  margin-bottom: 8px;
+  padding: 8px 14px;
   font-size: 18px;
   font-family: inherit;
   text-align: left;
-  border: none;
-  border-radius: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.07);
+  border-radius: 16px;
   background: #ffffff;
   color: #1a1a1a;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
   cursor: pointer;
   transition: transform 0.12s ease;
+}
+
+/* =====================================================
+   App shell (laptop screens only, never printed).
+   The page is exactly the height of the window and never scrolls.
+   Each tab is split into boxes; only the lists scroll inside their box.
+   On phones there is no shell: the page is normal and scrolls when the content is long,
+   and the bottom padding of .app-main keeps everything above the tab bar.
+   ===================================================== */
+@media screen and (min-width: 1100px) {
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;            /* fallback */
+    height: 100dvh;           /* the visible height on phones (handles the address bar) */
+    overflow: hidden;
+  }
+
+  .app-header {
+    flex: none;
+  }
+
+  /* The middle area takes all the space between the header and the tab bar */
+  .app-main {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;            /* lets the boxes inside shrink and scroll */
+    display: flex;
+    flex-direction: column;
+    padding-top: 8px;
+    padding-bottom: calc(var(--bar-h) + var(--bar-gap) + env(safe-area-inset-bottom, 0px) + 8px);
+  }
+
+  /* Every container that fills the space below it */
+  .tab-section:not([hidden]),
+  #bill-form:not([hidden]),
+  #sales-overview:not([hidden]),
+  #receipt-view:not([hidden]),
+  #sales-receipt-view:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* On phones the two "columns" are just one stack: the boxes line up top to bottom */
+  .cols {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 8px;
+  }
+
+  .col {
+    display: contents;
+  }
+
+  .cols > *,
+  .cols .col > * {
+    margin: 0;
+  }
+
+  /* Boxes that keep their natural height */
+  .qty-form,
+  .checkout,
+  #fruit-form,
+  .sales-summary,
+  #receipt-view .form-buttons,
+  #sales-receipt-view .form-buttons {
+    flex: none;
+  }
+
+  /* Boxes that share the leftover height and scroll inside themselves */
+  .bill-fruit-buttons,
+  .bill-lines,
+  .fruit-list,
+  .sales-list,
+  #receipt-mount,
+  #sales-receipt-mount {
+    flex: 1 1 0;
+    min-height: 56px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding: 2px 2px 4px;     /* room so the card shadows are not cut off */
+  }
+
+  .bill-fruit-buttons {
+    align-content: start;
+  }
+
+  #receipt-mount,
+  #sales-receipt-mount {
+    min-height: 0;
+  }
+
+  .receipt {
+    margin-bottom: 0;
+  }
+}
+
+/* ---------- Laptop screens: a compact website layout ----------
+   With a mouse the controls can be smaller than the thumb-sized ones on phones:
+   16px text and 40px buttons. The tab bar becomes a slim pill at the top. */
+@media screen and (min-width: 1100px) {
+  :root {
+    --bar-h: 40px;
+  }
+
+  body {
+    font-size: 16px;
+  }
+
+  .app-main {
+    max-width: 1100px;
+    padding: 12px 16px 16px;
+  }
+
+  /* The header is a slim top bar. The tab bar sits in the middle of it. */
+  .app-header {
+    width: min(1068px, calc(100% - 32px));   /* same edges as the cards below */
+    min-height: 48px;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    text-align: left;
+    border-radius: 14px;
+  }
+
+  /* A long shop name is cut with "..." instead of running under the tab bar */
+  .app-header h1 {
+    max-width: calc(50% - 180px);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 18px;
+  }
+
+  .tab-bar {
+    top: max(12px, calc(env(safe-area-inset-top) + 4px));
+    bottom: auto;
+    width: 340px;
+    padding: 3px;
+    border-radius: 20px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
+  }
+
+  .tab-indicator {
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 3);
+    border-radius: 17px;
+  }
+
+  .tab-button {
+    flex-direction: row;
+    gap: 6px;
+    min-height: 34px;
+    font-size: 16px;
+  }
+
+  /* Smaller buttons, fields and text */
+  .primary-button,
+  .secondary-button,
+  .small-button {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+
+  #fruit-form input,
+  #fruit-form select,
+  .qty-row input,
+  .bill-input {
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+
+  .remove-button {
+    width: 40px;
+    min-height: 40px;
+    font-size: 18px;
+    border-radius: 10px;
+  }
+
+  .card {
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+
+  .fruit-pick {
+    min-height: 48px;
+    font-size: 16px;
+    border-radius: 12px;
+  }
+
+  .fruit-pick small,
+  .pay-label {
+    font-size: 16px;
+  }
+
+  .bill-lines li,
+  .fruit-list li,
+  .sales-row {
+    border-radius: 12px;
+  }
+
+  .sales-row {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  #sum-total,
+  .bill-summary .total-row {
+    font-size: 26px;
+  }
+
+  .save-button {
+    min-width: 120px;
+  }
+
+  /* Two real columns, each as tall as the window. Lists scroll inside their column. */
+  .cols {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  /* The fruit buttons take only the height they need, so the quantity box sits right under them.
+     The bill lines do the same, so the checkout card (Total, Save) sits right under the lines.
+     When the bill is long the lines shrink and scroll, and the checkout card stays visible. */
+  .col > .bill-fruit-buttons {
+    flex: 0 1 auto;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+
+  .col > .bill-lines {
+    flex: 0 1 auto;
+  }
+
+  /* The scroll boxes have a little inner space for card shadows. Pull the boxes out by the same
+     amount so the cards inside line up exactly with the header and the other cards. */
+  .col > .bill-fruit-buttons,
+  .col > .bill-lines,
+  .col > .fruit-list,
+  .col > .sales-list,
+  #receipt-mount,
+  #sales-receipt-mount {
+    margin-left: -4px;
+    margin-right: -4px;
+    padding: 4px 4px 8px;
+  }
+
+  /* Fruits: the form is one row across the top, the fruits are cards in a grid below */
+  #tab-fruits .cols,
+  #sales-overview .cols {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  #fruit-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  #fruit-name {
+    flex: 2 1 220px;
+  }
+
+  #fruit-price {
+    flex: 1 1 120px;
+  }
+
+  #fruit-unit {
+    flex: 0 0 110px;
+  }
+
+  #fruit-form .form-buttons {
+    flex: 0 0 auto;
+  }
+
+  #fruit-form .error-message {
+    flex: 1 1 100%;
+  }
+
+  .fruit-list,
+  .sales-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    align-content: start;
+  }
+
+  .fruit-list li,
+  .sales-list .sales-row {
+    margin: 0;
+  }
+
+  .fruit-list li.empty-note,
+  .sales-list li.empty-note {
+    grid-column: 1 / -1;
+  }
+
+  /* Sales: the summary is one band (date, bills, total) above the grid of bills */
+  .sales-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .sales-summary .sales-date {
+    margin: 0;
+  }
+
+  .sales-summary .bill-summary {
+    display: flex;
+    align-items: baseline;
+    gap: 32px;
+  }
+
+  .sales-summary .bill-summary div {
+    gap: 10px;
+    padding: 0;
+  }
+
+  .sales-summary .bill-summary .total-row {
+    margin: 0;
+    padding: 0;
+    border-top: none;
+  }
+
+  /* Receipts stay one narrow card in the middle */
+  #receipt-view,
+  #sales-receipt-view {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  /* Fewer background fruits on a big screen */
+  .f5, .f6, .f7, .f8 {
+    display: none;
+  }
 }
 
 /* ---------- Reduced motion: no movement at all ---------- */

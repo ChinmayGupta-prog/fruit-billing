@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <!-- Makes the page fit a phone screen instead of shrinking like a desktop page.
-       viewport-fit=cover lets the page use the whole screen, so env(safe-area-inset-*) works on phones with a gesture bar. -->
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+       viewport-fit=cover lets the page use the whole screen, so env(safe-area-inset-*) works on phones with a gesture bar.
+       interactive-widget=resizes-content makes the page shrink (instead of being covered) when the keyboard opens. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Fruit Billing</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -38,6 +39,8 @@
       <h2 class="page-title">New Bill</h2>
 
       <!-- Big fruit buttons (or a note if there are no fruits). Drawn by app.js -->
+      <div class="cols">
+      <div class="col">
       <div id="bill-fruit-buttons" class="bill-fruit-buttons"></div>
 
       <!-- Appears after a fruit is tapped. A form so the Enter key also adds. -->
@@ -51,26 +54,33 @@
         <p id="qty-error" class="error-message" role="alert"></p>
       </form>
 
+      </div>
+      <div class="col">
       <!-- Lines added to the bill -->
       <ul id="bill-lines" class="bill-lines"></ul>
 
-      <div class="card">
-        <label for="bill-discount" class="bill-label">Discount ₹ (optional)</label>
-        <input id="bill-discount" class="bill-input" type="number" step="any" inputmode="decimal">
+      <!-- Discount, totals and buttons in one compact card that is always visible -->
+      <div class="card checkout">
+        <div class="discount-row">
+          <label for="bill-discount" class="bill-label">Discount ₹</label>
+          <input id="bill-discount" class="bill-input" type="number" step="any" inputmode="decimal" placeholder="optional">
+          <button id="clear-bill" type="button" class="secondary-button clear-button">Clear bill</button>
+        </div>
         <p id="discount-error" class="error-message" role="alert"></p>
-      </div>
 
-      <!-- Numbers come from calc.js -->
-      <dl class="bill-summary card">
-        <div><dt>Subtotal</dt><dd id="sum-subtotal">₹0.00</dd></div>
-        <div><dt>Discount</dt><dd id="sum-discount">₹0.00</dd></div>
-        <div class="total-row"><dt>Total</dt><dd id="sum-total">₹0</dd></div>
-      </dl>
+        <!-- Numbers come from calc.js -->
+        <dl class="bill-summary">
+          <div><dt>Subtotal</dt><dd id="sum-subtotal">₹0.00</dd></div>
+          <div><dt>Discount</dt><dd id="sum-discount">₹0.00</dd></div>
+        </dl>
 
-      <div class="card">
         <p id="save-error" class="error-message" role="alert"></p>
-        <button id="save-bill" type="button" class="primary-button save-button">Save bill</button>
-        <button id="clear-bill" type="button" class="secondary-button clear-button">Clear bill</button>
+        <div class="pay-row">
+          <div class="pay-total"><span class="pay-label">Total</span><strong id="sum-total">₹0</strong></div>
+          <button id="save-bill" type="button" class="primary-button save-button">Save bill</button>
+        </div>
+      </div>
+      </div>
       </div>
       </div>
 
@@ -87,15 +97,18 @@
     <section id="tab-fruits" class="tab-section" hidden>
       <h2 class="page-title">Fruits</h2>
 
+      <div class="cols">
+      <div class="col">
       <!-- Add / edit form. novalidate: our own red message is shown instead of the browser's popup. -->
       <form id="fruit-form" class="card" novalidate>
-        <label for="fruit-name">Name</label>
-        <input id="fruit-name" type="text" autocomplete="off">
+        <!-- The labels are hidden on screen (placeholders show the same words) but screen readers still read them -->
+        <label for="fruit-name" class="sr-only">Name</label>
+        <input id="fruit-name" type="text" autocomplete="off" placeholder="Name">
 
-        <label for="fruit-price">Price in ₹</label>
-        <input id="fruit-price" type="number" step="any" inputmode="decimal">
+        <label for="fruit-price" class="sr-only">Price in ₹</label>
+        <input id="fruit-price" type="number" step="any" inputmode="decimal" placeholder="Price in ₹">
 
-        <label for="fruit-unit">Unit</label>
+        <label for="fruit-unit" class="sr-only">Unit</label>
         <select id="fruit-unit">
           <option value="kg">kg</option>
           <option value="piece">piece</option>
@@ -110,20 +123,32 @@
         <p id="fruit-error" class="error-message" role="alert"></p>
       </form>
 
+      </div>
+      <div class="col">
       <!-- Saved fruits are drawn here by app.js -->
       <ul id="fruit-list" class="fruit-list"></ul>
+      </div>
+      </div>
     </section>
 
     <section id="tab-sales" class="tab-section" hidden>
       <!-- Today's summary and list. Hidden while a receipt is open. -->
       <div id="sales-overview" class="no-print">
         <h2 class="page-title">Sales today</h2>
-        <p id="sales-date" class="sales-date"></p>
-        <dl class="bill-summary card">
-          <div><dt>Bills today</dt><dd id="sales-count">0</dd></div>
-          <div class="total-row"><dt>Total sales</dt><dd id="sales-total">₹0</dd></div>
-        </dl>
-        <ul id="sales-list" class="sales-list"></ul>
+        <div class="cols">
+        <div class="col">
+          <div class="card sales-summary">
+            <p id="sales-date" class="sales-date"></p>
+            <dl class="bill-summary">
+              <div><dt>Bills today</dt><dd id="sales-count">0</dd></div>
+              <div class="total-row"><dt>Total sales</dt><dd id="sales-total">₹0</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="col">
+          <ul id="sales-list" class="sales-list"></ul>
+        </div>
+        </div>
       </div>
 
       <!-- An old receipt, opened from the list -->
