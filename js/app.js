@@ -472,6 +472,16 @@ function showReceipt(bill) {
 
 saveBillButton.addEventListener("click", () => {
   // Check first, so a blocked save does not use up a bill number
+
+  // A fruit is selected and a quantity is typed, but "Add to bill" was not tapped:
+  // saving now would silently leave that fruit out, so stop and say so.
+  // (A selected fruit with an empty quantity is fine: nothing is waiting to be added.)
+  if (selectedFruit && qtyInput.value.trim() !== "") {
+    saveError.textContent =
+      `${selectedFruit.name} ${qtyInput.value.trim()} ${unitLabel(selectedFruit.unit)} is not added yet. ` +
+      "Tap Add to bill, or clear the quantity.";
+    return;
+  }
   if (billItems.length === 0) {
     saveError.textContent = "Add at least one fruit before saving.";
     return;
